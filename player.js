@@ -27,8 +27,8 @@ export default class Player {
       this.currentState.handleInput(input);
       // horizontal movement
       this.x += this.speed
-      if (input.includes("ArrowRight")) this.speed = this.maxSpeed;
-      else if (input.includes("ArrowLeft")) this.speed = -this.maxSpeed;
+      if (input.includes("ArrowRight") && !input.includes("ArrowDown")) this.speed = this.maxSpeed;
+      else if (input.includes("ArrowLeft") && !input.includes("ArrowDown")) this.speed = -this.maxSpeed;
       else this.speed = 0;
 
       if (this.x < 0) this.x = 0;
@@ -54,7 +54,8 @@ export default class Player {
     onGround(){
       return this.y >= this.game.height - this.height - this.game.groundMargin;
     }
-    setState(state){
+    setState(state, speed){
+      this.game.speed = speed * this.game.maxSpeed;
       this.currentState = this.states[state];
       this.currentState.enter();
     }
