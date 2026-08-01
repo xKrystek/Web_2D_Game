@@ -1,7 +1,8 @@
 import Player from "./player.js";
 import InputHandler from "./input.js";
 import Background from "./background.js";
-import { ClimbEnemy, FlyingEnemy, GroundEnemy } from "./enemies.js";
+import { ClimbingEnemy, FlyingEnemy, GroundEnemy } from "./enemies.js";
+import { UI } from "./UI.js";
 
 let lastTime = 0;
 const fps = 60;
@@ -23,35 +24,45 @@ window.addEventListener("load", function () {
       this.maxSpeed = 3;
       this.background = new Background(this);
       this.player = new Player(this);
-      this.input = new InputHandler();
+      this.input = new InputHandler(this);
+      this.UI = new UI(this);
       this.enemies = [];
       this.enemyTimer = 0;
       this.enemyInterval = 1000;
+      this.debug = true;
+      this.score = 0;
+      this.pause = false;
+      this.fontColot = "black";
     }
     update(deltaTime) {
-      this.background.update();
+      this.background.update(deltaTime);
       this.player.update(this.input.keys, deltaTime);
       // handle Enemies
-      if (this.enemyTimer > this.enemyInterval){
+      if (this.enemyTimer > this.enemyInterval) {
         this.addEnemy();
         this.enemyTimer = 0;
       } else {
         this.enemyTimer += deltaTime;
       }
-      this.enemies.forEach(enemy => {
+      this.enemies.forEach((enemy) => {
         enemy.update(deltaTime);
-        if (enemy.markedForDeletion) this.enemies.splice(this.enemies.indexOf(enemy), 1);
-      })
+        if (enemy.markedForDeletion)
+          this.enemies.splice(this.enemies.indexOf(enemy), 1);
+      });
     }
     draw(context) {
       this.background.draw(context);
       this.player.draw(context);
-      this.enemies.forEach(enemy => {
+      this.enemies.forEach((enemy) => {
         enemy.draw(context);
-      })
+      });
+      this.UI.draw(context);
     }
-    addEnemy(){
-      this.enemies.push(new FlyingEnemy(this))
+    addEnemy() {
+      if (this.speed > 0 && Math.random() < 0.5)
+        this.enemies.push(new GroundEnemy(this));
+      else if (this.speed > 0) this.enemies.push(new ClimbingEnemy(this));
+      this.enemies.push(new FlyingEnemy(this));
     }
   }
 
@@ -61,9 +72,17 @@ window.addEventListener("load", function () {
   function animate(timestamp) {
     const deltaTime = timestamp - lastTime;
 
-    if (deltaTime >= frameInterval) {
-      lastTime = timestamp;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    lastTime = timestamp;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if(game.pause) {
+      ctx.filter = "blur(6px)";
+      game.draw(ctx);
+      ctx.filter = "none";
+      ctx.fillStyle = "rgba(0,0,0, 0.4)";
+      ctx.fillRect(0,0, canvas.width, canvas.height);
+      ctx.fillStyle = "#000000";
+      ctx.fillText("Pause", canvas.width / 2 - 55, canvas.height / 2);
+    } else {
       game.update(deltaTime);
       game.draw(ctx);
     }

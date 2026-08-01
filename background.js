@@ -9,9 +9,9 @@ class Layer {
     this.y = 0;
   }
 
-  update() {
-    if (this.x < -this.width) this.x = 0;
-    else this.x -= this.game.speed * this.speedModifier;
+  update(deltaTime) {
+    if (this.x <= -this.width) this.x = 0;
+    else this.x -= this.game.speed * this.speedModifier * deltaTime / 16.67;
   }
   draw(context) {
     context.drawImage(this.image, this.x, this.y, this.width, this.height);
@@ -42,9 +42,9 @@ export default class Background {
     this.layer5 = new Layer( this.game, this.width, this.height, 1, this.layer5image);
     this.backgroundLayers = [ this.layer1, this.layer2, this.layer3, this.layer4, this.layer5 ];
   }
-  update() {
+  update(deltaTime) {
     this.backgroundLayers.forEach((layer) => {
-      layer.update();
+      layer.update(deltaTime);
     });
   }
   draw(context) {
