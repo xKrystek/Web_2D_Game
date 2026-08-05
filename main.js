@@ -27,12 +27,16 @@ window.addEventListener("load", function () {
       this.input = new InputHandler(this);
       this.UI = new UI(this);
       this.enemies = [];
+      this.particles = [];
+      this.maxParticles = 100;
       this.enemyTimer = 0;
       this.enemyInterval = 1000;
       this.debug = true;
       this.score = 0;
       this.pause = false;
       this.fontColot = "black";
+      this.player.currentState = this.player.states[0];
+      this.player.currentState.enter();
     }
     update(deltaTime) {
       this.background.update(deltaTime);
@@ -49,12 +53,23 @@ window.addEventListener("load", function () {
         if (enemy.markedForDeletion)
           this.enemies.splice(this.enemies.indexOf(enemy), 1);
       });
+      // handle particles
+      this.particles.forEach((particle, index) => {
+        particle.update();
+        if (particle.markedForDeletion) this.particles.splice(index, 1);
+      });
+      if (this.particles.length > this.maxParticles){
+        this.particles.slice(0, this.maxParticles);
+      }
     }
     draw(context) {
       this.background.draw(context);
       this.player.draw(context);
       this.enemies.forEach((enemy) => {
         enemy.draw(context);
+      });
+      this.particles.forEach((particle) => {
+        particle.draw(context);
       });
       this.UI.draw(context);
     }
@@ -74,12 +89,12 @@ window.addEventListener("load", function () {
 
     lastTime = timestamp;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if(game.pause) {
+    if (game.pause) {
       ctx.filter = "blur(6px)";
       game.draw(ctx);
       ctx.filter = "none";
       ctx.fillStyle = "rgba(0,0,0, 0.4)";
-      ctx.fillRect(0,0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#000000";
       ctx.fillText("Pause", canvas.width / 2 - 55, canvas.height / 2);
     } else {

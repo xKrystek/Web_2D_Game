@@ -19,14 +19,12 @@ export default class Player {
     this.speed = 0;
     this.maxSpeed = 10;
     this.states = [
-      new Sitting(this),
-      new Running(this),
-      new Jumping(this),
-      new Falling(this),
-      new Rolling(this)
+      new Sitting(game),
+      new Running(game),
+      new Jumping(game),
+      new Falling(game),
+      new Rolling(game)
     ];
-    this.currentState = this.states[0];
-    this.currentState.enter();
   }
 
   update(input, deltaTime) {
