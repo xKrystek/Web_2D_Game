@@ -1,4 +1,13 @@
-import { Sitting, Running, Jumping, Falling, Rolling } from "./playerState.js";
+import {
+  Sitting,
+  Running,
+  Jumping,
+  Falling,
+  Rolling,
+  Diving,
+  Hit,
+} from "./playerState.js";
+import { CollisionAnimation } from "./collisionAnimation.js";
 
 export default class Player {
   constructor(game) {
@@ -23,7 +32,9 @@ export default class Player {
       new Running(game),
       new Jumping(game),
       new Falling(game),
-      new Rolling(game)
+      new Rolling(game),
+      new Diving(game),
+      new Hit(game),
     ];
   }
 
@@ -37,15 +48,15 @@ export default class Player {
     else if (input.includes("ArrowLeft") && !input.includes("ArrowDown"))
       this.speed = -this.maxSpeed;
     else this.speed = 0;
-    
+
     if (this.x < 0) this.x = 0;
     if (this.x > this.game.width - this.width)
       this.x = this.game.width - this.width;
-    
+
     // vertical movement
     // if (input.includes("ArrowUp") && this.onGround()) this.vy -= 20;
-    this.y += this.vy * deltaTime / 16.67;
-    if (!this.onGround()) this.vy += this.weight * deltaTime / 16.67 ;
+    this.y += (this.vy * deltaTime) / 16.67;
+    if (!this.onGround()) this.vy += (this.weight * deltaTime) / 16.67;
     else this.vy = 0;
     // sprite animation
     if (this.frameTimer > this.frameInterval) {
@@ -68,7 +79,7 @@ export default class Player {
       this.x,
       this.y,
       this.width,
-      this.height
+      this.height,
     );
   }
   onGround() {
@@ -91,11 +102,22 @@ export default class Player {
         enemy.y < this.y + this.height &&
         enemy.y + enemy.height > this.y
       ) {
-        // collision detected
         enemy.markedForDeletion = true;
-        this.game.score++;
-      } else {
-        // no collision
+        this.game.collisions.push(
+          new CollisionAnimation(
+            this.game,
+            enemy.x + enemy.width * 0.5,
+            enemy.y + enemy.height * 0.5,
+          ),
+        );
+        if (
+          this.currentState === this.states[4] ||
+          this.currentState === this.states[5]
+        ) {
+          this.game.score++;
+        } else {
+          this.setState(6, 0);
+        }
       }
     });
   }

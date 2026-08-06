@@ -31,9 +31,28 @@ export class Dust extends Particles {
     }
 }
 
-export class Splash extends Particles {
 
+export class Splash extends Particles {
+    constructor(game, x, y){
+        super(game)
+            this.size = Math.random() * 100 + 10;
+            this.x = x - this.size * 0.4;
+            this.y = y - this.size * 0.4;
+            this.speedX = Math.random() * 6 - 3;
+            this.speedY = Math.random() * 2 + 2;
+            this.gravity = 0;
+            this.image = document.getElementById("fire");
+    }
+    update(){
+        super.update();
+        this.gravity += 0.1;
+        this.y += this.gravity;
+    }
+    draw(context){
+        context.drawImage(this.image, this.x, this.y, this.size, this.size);
+    }
 }
+
 export class Fire extends Particles {
     constructor(game, x, y){
         super(game);
